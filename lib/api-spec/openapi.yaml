@@ -10,6 +10,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: inquiries
+    description: Booking inquiries
+  - name: reviews
+    description: Guest reviews
 paths:
   /healthz:
     get:
@@ -24,6 +28,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /inquiries:
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Create a booking inquiry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InquiryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List guest reviews
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [reviews]
+      summary: Create a guest review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +86,99 @@ components:
           type: string
       required:
         - status
+    Inquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        phone:
+          type: string
+        checkIn:
+          type: string
+        checkOut:
+          type: string
+        guests:
+          type: integer
+        message:
+          type: ["string", "null"]
+        createdAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - name
+        - phone
+        - checkIn
+        - checkOut
+        - guests
+        - createdAt
+    InquiryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 10
+        checkIn:
+          type: string
+          minLength: 1
+        checkOut:
+          type: string
+          minLength: 1
+        guests:
+          type: integer
+          minimum: 1
+        message:
+          type: ["string", "null"]
+      required:
+        - name
+        - phone
+        - checkIn
+        - checkOut
+        - guests
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rating:
+          type: integer
+        comment:
+          type: string
+        photoUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: ["string", "null"]
+          format: date-time
+      required:
+        - id
+        - name
+        - rating
+        - comment
+        - createdAt
+    ReviewInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          minLength: 1
+        photoUrl:
+          type: ["string", "null"]
+      required:
+        - name
+        - rating
+        - comment
 

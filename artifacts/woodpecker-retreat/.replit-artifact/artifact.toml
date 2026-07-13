@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "The Woodpecker Homestay"
+version = "1.0.0"
+id = "artifacts/woodpecker-retreat"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19476
+
+[services.development]
+run = "pnpm --filter @workspace/woodpecker-retreat run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/woodpecker-retreat", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/woodpecker-retreat/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19476"
+BASE_PATH = "/"
